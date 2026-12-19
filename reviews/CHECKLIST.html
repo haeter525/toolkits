@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Quark Malware Analysis Report Review Checklist</title>
+  <style>
+
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+</style>
+  <style type="text/css">:root{--bg:#f7f8fa;--fg:#1f2933;--mut:#616e7c;--card:#fff;--bd:#e4e7eb;--acc:#2f6fed}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+header#title-block-header,#TOC,main,body>h1,body>h2,body>h3,body>p,body>div,body>hr{max-width:900px;margin-left:auto;margin-right:auto}
+body{padding:0 20px 80px}
+header#title-block-header{padding:40px 0 8px}
+h1.title{margin:0;font-size:2rem}
+#TOC{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px 22px;margin-top:20px;font-size:.92rem}
+#TOC ul{list-style:none;padding-left:1.1em;margin:.2em 0}
+#TOC>ul{padding-left:0}
+#TOC a{color:var(--fg);text-decoration:none}#TOC a:hover{color:var(--acc)}
+h2{margin-top:3rem;padding-bottom:.3rem;border-bottom:3px solid var(--acc);font-size:1.5rem}
+h3{margin-top:2.2rem;font-size:1.15rem;background:var(--card);border:1px solid var(--bd);border-left:6px solid var(--acc);border-radius:8px;padding:10px 14px}
+hr{border:0;border-top:1px dashed var(--bd);margin:2rem auto}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px 16px;margin:12px auto}
+.box p:first-child{margin-top:.6em}
+.box.std{border-left:5px solid #2f9e44;background:#f3fbf5}
+.box.case{border-left:5px solid #e8890c}
+.box.ev{border-left:5px solid #7048e8;background:#f6f3ff;padding:2px 16px}
+.box ul{padding-left:1.3em}
+code{background:#eef1f5;border-radius:4px;padding:1px 5px;font-size:.88em}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--bd);padding:6px 10px;text-align:left}th{background:#eef1f5}
+a{color:var(--acc)}
+@media print{body{background:#fff}.box,h3{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Quark Malware Analysis Report Review Checklist</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#使用方式" id="toc-使用方式">How to use</a></li>
+<li><a href="#一事實正確說得對" id="toc-一事實正確說得對">A. Factually correct</a>
+<ul>
+<li><a href="#a1-家族描述屬實" id="toc-a1-家族描述屬實">A1
+Family description is accurate</a></li>
+<li><a href="#a2-樣本描述屬實" id="toc-a2-樣本描述屬實">A2
+Sample description is accurate</a></li>
+<li><a href="#a3-technique-描述屬實" id="toc-a3-technique-描述屬實">A3
+Technique description is accurate</a></li>
+<li><a href="#a4-quark-機制描述屬實" id="toc-a4-quark-機制描述屬實">A4
+Quark mechanism description is accurate</a></li>
+<li><a href="#a5-behavior-map-解讀屬實" id="toc-a5-behavior-map-解讀屬實">A5 Behavior map reading is accurate</a></li>
+<li><a href="#a6-新規則產生機制描述屬實" id="toc-a6-新規則產生機制描述屬實">A6 New-rule generation mechanism description is accurate</a></li>
+</ul></li>
+<li><a href="#二推論合理推得通" id="toc-二推論合理推得通">B. Soundly reasoned</a>
+<ul>
+<li><a href="#b1-technique-清單基準的結論合理" id="toc-b1-technique-清單基準的結論合理">B1 The conclusion on the technique-list basis is sound</a></li>
+<li><a href="#b2-quark-偵測到某-technique的結論合理" id="toc-b2-quark-偵測到某-technique的結論合理">B2 The conclusion that Quark detected a technique is sound</a></li>
+<li><a href="#b3-quark-沒偵測到某-technique的結論合理" id="toc-b3-quark-沒偵測到某-technique的結論合理">B3 The conclusion that Quark did not detect a technique is sound</a></li>
+<li><a href="#b4-quark-沒偵測到某-technique的理由合理" id="toc-b4-quark-沒偵測到某-technique的理由合理">B4 The reasons Quark did not detect a technique are sound</a></li>
+</ul></li>
+<li><a href="#三簡潔易懂寫得懂" id="toc-三簡潔易懂寫得懂">C. Concise and clear</a>
+<ul>
+<li><a href="#c1-詞彙一致" id="toc-c1-詞彙一致">C1 Consistent vocabulary</a></li>
+<li><a href="#c2-句構簡單" id="toc-c2-句構簡單">C2 Simple sentences</a></li>
+<li><a href="#c3-段落剛好" id="toc-c3-段落剛好">C3 Paragraphs of the right size</a></li>
+<li><a href="#c4-版面一致" id="toc-c4-版面一致">C4 Consistent layout</a></li>
+</ul></li>
+</ul>
+</nav>
+<p>Sources: the chat log between reviewer and author (2026-10-23 to
+12-18; the original file is not in this repo), and the reviews and
+commits of PR #985, #986, #988, #991, #993, #994, #1001. For the PRs and fix commits, see <code>reviews/review-map.md</code>.</p>
+<h2 id="使用方式">How to use</h2>
+<ul>
+<li>Item number <code>A5.7</code> means the 7th check item of standard A5.
+Each check item answers "pass / fail + location".</li>
+<li>Pass condition: an item (such as A5 or B2) passes only when all of its
+check items pass.</li>
+<li>Lenient reading: if the checklist does not state something, the report
+may handle it freely. Do not list it as a problem.</li>
+<li>Items that need an actual Quark run to verify (confidence score, number
+of matched samples, whether a rule matched, behavior map figure and text):
+assume they are correct and note "needs an actual Quark run to verify".</li>
+<li>The three goals (in order: which facts are stated, what follows from
+them, how it is written):
+<ul>
+<li><strong>Factually correct</strong>: every fact the report states can
+be verified.</li>
+<li><strong>Soundly reasoned</strong>: every judgment the report draws
+from the facts holds up under scrutiny.</li>
+<li><strong>Concise and clear</strong>: the report is understood in one
+read.</li>
+</ul></li>
+<li>A items are split by fact topic: family, sample, technique, Quark
+mechanism, behavior map, new-rule generation mechanism. Each case sits
+under one standard only. Other standards refer to it by number.</li>
+<li>If standards conflict or you are unsure, do not decide alone. Report to
+the reviewer (see <code>reviews/OPEN-ITEMS.md</code>).</li>
+</ul>
+<hr />
+<h2 id="一事實正確說得對">A. Factually correct</h2>
+<p>Every fact the report states can be verified. Scope: family, sample
+behavior, Quark mechanism, detection results, numbers, sources. Method:
+compare with the source or data. The answer is right or wrong.</p>
+<h3 id="a1-家族描述屬實">A1 Family description is accurate</h3>
+<div class="box std">
+<p><strong>A1.1 Family background</strong>: year, attributed group and
+campaign match MITRE, Malpedia or vendor reports.</p>
+</div>
+<div class="box std">
+<p><strong>A1.2
+Aliases and relations</strong>: aliases and relations to other families
+match the sources.</p>
+</div>
+<div class="box std">
+<p><strong>A1.3
+How the list was produced</strong>: the report's description of how the
+list was selected matches the actual process.</p>
+</div>
+<div class="box case">
+<p><strong>Case 1: FurBall (#991) SpyAgent note, 11/13
+00:35–00:37</strong></p>
+<ul>
+<li>Original text: "ESET (2022) detects FurBall as Android/Spy.Agent.BWS,
+where &quot;Spy.Agent&quot; is a generic label for Android spyware rather than the
+name of a specific malware family."</li>
+<li>Reviewer: "By MITRE's definition of SpyAgent, it looks more like a
+variant of MoqHao." "Is it correct to say SpyAgent is a generic label for
+spyware?"</li>
+<li>Fix (commit
+9d6fba51): the whole paragraph was rebuilt from public analyses. Final text:
+"MITRE ATT&amp;CK has
+no Software entry for FurBall, so the technique list was compiled from
+the three public analyses of the family".</li>
+<li>Check item: A1.2.</li>
+</ul>
+</div>
+<h3 id="a2-樣本描述屬實">A2 Sample description is accurate</h3>
+<div class="box std">
+<p><strong>A2.1 Sample source</strong>: source and labels match the
+facts.</p>
+</div>
+<div class="box std">
+<p><strong>A2.2
+Sample count</strong>: the intro, the detection-rate denominator and the
+appendix row count agree.</p>
+</div>
+<div class="box std">
+<p><strong>A2.3 Representative samples</strong>: the stated reason for the
+choice matches the actual choice.</p>
+</div>
+<div class="box std">
+<p><strong>A2.4 Behavior</strong>: whether the sample has a behavior
+(including behavior outside the APK) matches the code. Code that is never
+called still counts as a behavior of the sample.</p>
+</div>
+<div class="box std">
+<p><strong>A2.5 Detection rate</strong>: percentage, N of
+M and the statement on untested items match the facts.</p>
+</div>
+<div class="box case">
+<p><strong>Case 1 (A2.1): FurBall (#991) 11/12
+22:41</strong>: "their MalwareBazaar signature field is
+empty". The reviewer said removing it does not hurt understanding. It was
+removed. This is a source-description problem and also a deletion case of
+C3.1.</p>
+</div>
+<div class="box case">
+<p><strong>Case 2: WyrmSpy (#994) T1404 and T1636.003, 12/01
+08:46–08:57</strong></p>
+<ul>
+<li>Problem: two techniques were placed under "No related rule matched"
+and "The only
+match was too generic". In fact the sample does not have the
+behavior.</li>
+<li>Reviewer: "T1404 was not hit because the sample has no behavior, right?"
+"T1636.003
+was not hit because the sample does not show this behavior?" "The first
+highlight says the Quark rules are enough. Then how can these two
+techniques have the behavior but no rule match?" The reviewer also
+suggested "use a stronger AI model; this version does not survive a close
+read".</li>
+<li>Fix: on 12/01 17:21 the author confirmed that neither sample has the
+behavior. The merged report puts them under "Not found in these APKs".
+T1404 reason: the sample downloads a ready-made root tool, so the exploit
+is outside the APK. T1636.003
+reason: the contact-collection function is in a plugin downloaded after
+installation.</li>
+<li>Check item: A2.4 (for classification see B4).</li>
+</ul>
+</div>
+<h3 id="a3-technique-描述屬實">A3 Technique description is accurate</h3>
+<div class="box std">
+<p><strong>A3.1 Definition</strong>: MITRE definition, technique
+ID and name match the source.</p>
+</div>
+<div class="box std">
+<p><strong>A3.2
+List source</strong>: the stated source exists, and what is quoted
+matches it.</p>
+</div>
+<div class="box std">
+<p><strong>A3.3 Evaluated scope</strong>: the number of evaluated
+techniques in the report matches the facts.</p>
+</div>
+<div class="box std">
+<p><strong>A3.4 Totals</strong>: list total, confirmed count, gap
+count and the N in the scope statement agree with each other.</p>
+</div>
+<div class="box std">
+<p><strong>A3.5 Status</strong>: the status in each table row matches the
+matching section or gap.</p>
+</div>
+<div class="box std">
+<p><strong>A3.6 Occurrences</strong>: each technique appears exactly once
+in the gaps.</p>
+<p><strong>Example</strong>: a quote keeps the source's <code>[sic]</code>
+(e.g. the MITRE definition of T1430 writes
+<code>ACCESS_COAURSE_LOCATION</code>).</p>
+</div>
+<div class="box case">
+<p><strong>Case 1: BrasDex (#986) 10/30 PR review</strong></p>
+<ul>
+<li>Problem: T1516 was counted as confirmed but had no section. The intro
+said 2 and 17.</li>
+<li>Fix (commit 5b1c268c): a T1516 section was added. The intro now says
+"3 were
+confirmed", "the 3 listed below", "the other 16 techniques".</li>
+<li>Check item: A3.4.</li>
+</ul>
+</div>
+<div class="box case">
+<p><strong>Case 2: CapraRAT (#988) 11/10 09:32</strong></p>
+<ul>
+<li>Original text: "Of the 10 techniques in that entry, 10 were evaluated on
+at least one sample."</li>
+<li>Reviewer: asked whether "evaluated on at least one sample" means only 1
+of 8 samples was evaluated, or all 10 appear but Quark cannot detect them.
+The reviewer suggested &quot;All 10 techniques
+...&quot;.</li>
+<li>Fix (commit 4f76bdde): "All 10 techniques in that entry were
+tested against all 9 samples."</li>
+<li>Check item: A3.3.</li>
+</ul>
+</div>
+<h3 id="a4-quark-機制描述屬實">A4 Quark mechanism description is accurate</h3>
+<div class="box std">
+<p><strong>A4.1 Rule composition</strong>: a rule combines two APIs (or
+keywords).</p>
+</div>
+<div class="box std">
+<p><strong>A4.2 Confidence score</strong>: 100%
+means all rule conditions hold, including data flow. Below 100% means the
+full data flow is not confirmed. Needs an actual Quark run to verify.</p>
+</div>
+<div class="box std">
+<p><strong>A4.3 Association condition</strong>: when two APIs are called by
+different child methods, Quark detects them as long as the two child
+methods share a parent method within three levels (inclusive) upward.</p>
+</div>
+<div class="box std">
+<p><strong>A4.4 Keyword rule</strong>: a rule can add a keyword to an API.
+The keyword matches string constants that flow into the arguments of that
+API call. The search scope is inside the parent method of the two APIs, not
+only the function that calls the API directly.</p>
+</div>
+<div class="box std">
+<p><strong>A4.5 Analysis basis</strong>: Quark relies on Android framework
+APIs or third-party APIs, so renaming functions or classes does not defeat
+it.</p>
+</div>
+<div class="box std">
+<p><strong>A4.6 Match target</strong>: Quark matches method calls. It does
+not match field reads or operations such as XOR.</p>
+</div>
+<div class="box std">
+<p><strong>A4.7 Analysis scope</strong>: Quark statically analyzes the code
+inside the APK. It cannot see plugins downloaded after installation.</p>
+<p><strong>Wrong statements seen so far</strong>:</p>
+<ul>
+<li>A4.2: none (correct example: Escobar T1429 "reach at most level 4").</li>
+<li>A4.3: "the two APIs must be in the same function" (WyrmSpy
+T1407, T1636.003; Zanubis T1646 "under one caller").</li>
+<li>A4.5: "they were renamed" (WyrmSpy T1407).</li>
+</ul>
+</div>
+<div class="box case">
+<p><strong>Case 1: WyrmSpy (#994) T1407, 11/28
+13:02–13:06</strong></p>
+<ul>
+<li>Original text: "the clusters that formed read packaged assets (2023
+builds) or remote URLs (2026 build) with no loader call in the same
+parent, so they were renamed".</li>
+<li>Reviewer: "I do not understand what was renamed, or how it relates to
+Quark missing it." "Quark's analysis should resist obfuscation, so renaming
+functions should not make it miss."</li>
+<li>Fix: on 11/29 the author said "renamed"
+was a wording error caused by a term introduced during generation. The
+author's explanation at the time: "downloading, creating the loader and
+loading are in different functions, and a Quark
+rule needs both APIs in the same function". The merged final text keeps it:
+"The download
+and the loading are in different methods, which one rule cannot
+span", "A Quark rule needs both of its calls in one method".</li>
+<li>Later correction (reviewer, 12/19): "same function" is wrong. For the
+correct mechanism see A4.3. The merged text is still wrong. It is listed in
+<code>reviews/OPEN-ITEMS.md</code>. The original draft said
+"more than three layers apart", which matches the correct mechanism.</li>
+<li>Check items: A4.3, A4.5.</li>
+</ul>
+</div>
+<div class="box case">
+<p><strong>Case 2: WyrmSpy (#994) T1636.003, 11/28
+13:16</strong></p>
+<ul>
+<li>Original text (yellow highlight): "Quark confirms a rule only when its two APIs
+are called inside one method and pass data between them".</li>
+<li>Reviewer: "The yellow-highlighted sentence is wrong." By
+A4.3, the sentence is wrong because it makes "same function" a necessary
+condition (inference; the reviewer did not explain it at the time).</li>
+<li>Fix: on 11/29 the author said "the sentence was indeed written wrong".
+On 12/01 the author re-judged that the sample has no such behavior and
+moved it to G1 (see B3).</li>
+<li>Check item: A4.3.</li>
+</ul>
+</div>
+<div class="box case">
+<p><strong>Case 3: WyrmSpy (#994) T1404, 11/28
+13:11</strong></p>
+<ul>
+<li>The reviewer asked why a keyword matching rule is not used to catch su.
+The author explained that a keyword
+rule only searches for the string inside the function that directly calls
+the system command. WyrmSpy
+wraps the call in a shared function. After adding the keyword, 0 of 8
+samples matched in a real run.</li>
+<li>On 12/01 the reviewer re-judged T1404 as "the sample has no such
+behavior" and moved it to G1 (see B3).</li>
+<li>Check item: A4.4 (keyword rule scope).</li>
+</ul>
+</div>
+<h3 id="a5-behavior-map-解讀屬實">A5 Behavior map reading is accurate</h3>
+<div class="box std">
+<p><strong>A5.1
+Rule match</strong>: confidence score and number of matched samples match
+the facts. Needs an actual Quark run to verify.</p>
+</div>
+<div class="box std">
+<p><strong>A5.2
+No match</strong>: what the report calls "no match" really did not match.
+A hit that was excluded is not written as no match.</p>
+</div>
+<div class="box std">
+<p><strong>A5.3 Behavior map</strong>: whether a map exists and which
+sample it comes from match the facts and the figure.</p>
+</div>
+<div class="box std">
+<p><strong>A5.4 Call sequence</strong>: the listed methods match the
+figure.</p>
+</div>
+<div class="box std">
+<p><strong>A5.5 Rule list</strong>: matches the figure and the "Behaviors
+detected by Quark" list.</p>
+</div>
+<div class="box std">
+<p><strong>A5.6 Quoted strings</strong>: commands and class names match the
+source.</p>
+</div>
+<div class="box std">
+<p><strong>A5.7 Generation condition</strong>: the explanation of why a
+behavior map exists or not matches the report-generation process. It does
+not present the reason as a Quark limitation.</p>
+<p><strong>Wrong wording seen so far</strong>:</p>
+<ul>
+<li>"Behavior maps are only generated when
+..." (BrasDex). Correct wording: do not mention the behavior
+map. Say only that the code is in a third-party library and the app does
+not call it.</li>
+<li>Exclusion of third-party library hits (conditions in
+B4.4): the correct wording is "not counted in this report".</li>
+<li>Mapping between related rule and technique: describe the code behavior
+actually seen.</li>
+</ul>
+</div>
+<div class="box case">
+<p><strong>Case
+1 (A5.6): FurBall (#991) <code>Get~~~AllContact</code>, 11/13
+19:16</strong>: the reviewer asked whether the string in the red
+box looks like this in the report too, or whether AI introduced a typo. The
+author confirmed the report has it this way. The reviewer said it was only a
+check and no fix was needed.</p>
+</div>
+<div class="box case">
+<p><strong>Case 2 (A5.3): FurBall (#991), 11/13
+19:18</strong>: the reviewer asked to turn the description of the
+three representative samples and their techniques into a list. Done. See
+C4.</p>
+</div>
+<div class="box case">
+<p><strong>Case 3: BrasDex (#986) 100% match but no behavior map, 10/31
+00:15</strong></p>
+<ul>
+<li>Reviewer: "If a rule matches with 100% confidence, it should appear in
+the behavior map. Did the rules of these techniques match at 100% but not
+appear?"</li>
+<li>The author explained it is the report process filtering (the parent
+method must be in the app's own package). The report was rewritten as an
+SDK paragraph (see A5.7, B4.4).</li>
+</ul>
+</div>
+<div class="box case">
+<p><strong>Case 4: CapraRAT (#988) 11/10, author's reply at 21:56</strong>:
+the reviewer guessed category 2 is an SDK
+problem. The author corrected: in fact the related rules did not match on any
+sample. The reviewer accepted it, and the heading was changed to "No
+related behavior detected".</p>
+</div>
+<div class="box case">
+<p><strong>Case 5: BrasDex (#986) third-party library paragraph, 10/31
+17:59</strong></p>
+<ul>
+<li>Original text: "Behavior maps are only generated when at least one
+matched parent method is in the app&#39;s own package; hits whose parent
+methods are all in third-party library or framework code do not produce
+a map".</li>
+<li>Reviewer 16:33: this sentence differs from the exclusion logic confirmed
+earlier. 17:59: "Quark
+does not skip the behavior
+map just because the parent method is in an SDK." 18:16: "A reader who does
+not know the program will read this as a limit of the behavior map Quark
+itself produces." 18:21: "If you want to suggest something, just do not
+mention the behavior map, because the point is that the code is in an SDK
+and the app does not call it."</li>
+<li>Fix (commit 5b70acf4): "These hits are excluded because every
+matched parent method is in third-party library or framework code, not
+in the app&#39;s own package. Such code reflects SDK behavior shared by any
+app that bundles the library, so it is not counted as behavior of this
+family."</li>
+<li>Check item: A5.7.</li>
+</ul>
+</div>
+<h3 id="a6-新規則產生機制描述屬實">A6 New-rule generation mechanism description is accurate</h3>
+<p><strong>New-rule generation flow</strong> (last known version, not verified
+against the original code):</p>
+<ol type="1">
+<li>If the existing rules already rate every sample High Risk and every
+technique has a behavior
+map, add no rule.</li>
+<li>Otherwise generate candidate rules for the uncovered behaviors.</li>
+<li>Keep a candidate rule only if it matches at least half of the family
+samples (e.g. 5 of 9 samples).</li>
+<li>Re-score passing rules against the whole corpus: drop a rule with a
+negative score, and prune a rule with no extra detection contribution.</li>
+<li>Do not adopt a rule that holds on the family samples but also matches
+many ordinary apps.</li>
+<li>When no rule is added, the report states the concrete failure
+condition.</li>
+</ol>
+<div class="box std">
+<p><strong>A6.1
+Rule statement</strong>: "existing rule detects / new rule added (with ID)
+/ no new rule added" matches the facts.</p>
+</div>
+<div class="box std">
+<p><strong>A6.2 Match threshold</strong>: the threshold in the report
+matches the actual process.</p>
+</div>
+<div class="box std">
+<p><strong>A6.3
+Score adjustment</strong>: statements on negative scores and on pruning for
+no extra contribution match the actual results.</p>
+</div>
+<div class="box std">
+<p><strong>A6.4 Generality</strong>: the statement that "ordinary apps also
+match" agrees with the actual results.</p>
+</div>
+<div class="box std">
+<p><strong>A6.5
+Adoption purpose</strong>: the statement of the new rule's purpose matches
+the actual process.</p>
+<p>For cases see B4.1 (Escobar T1461, FurBall
+T1532). The reports state the threshold inconsistently. To be confirmed by
+Xiang-ge (<code>reviews/OPEN-ITEMS.md</code>
+O1).</p>
+</div>
+<hr />
+<h2 id="二推論合理推得通">B. Soundly reasoned</h2>
+<p>Every judgment the report draws from the facts holds up under scrutiny.
+Scope: detected, not detected, reasons for not detected, gap
+classification. Method: the premises hold and the conclusion stands. This
+needs professional judgment.</p>
+<h3 id="b1-technique-清單基準的結論合理">B1 The conclusion on the technique-list basis is sound</h3>
+<ul>
+<li><strong>Facts relied on</strong>: the list source exists and what is quoted matches it (A3.2); the way the list was produced is accurate (A1.3).</li>
+<li><strong>Not covered here</strong>: whether the source's statement is accurate (A3.2). Whether the source has a link (C3.4).</li>
+</ul>
+<div class="box std">
+<p><strong>B1.1 Source priority</strong>: the list source is in level 1–3 below.</p>
+<ol type="1">
+<li>The family's own MITRE Software entry</li>
+<li>Public analysis reports on the family</li>
+<li>Another family's MITRE entry, with an authoritative source that states
+the relation</li>
+</ol>
+<p>Level 4, "only an antivirus label or alias mapping", is not accepted.</p>
+</div>
+<div class="box case">
+<p><strong>Case (B1.1): FurBall (#991) list source, 11/13
+13:25–13:43</strong></p>
+<ul>
+<li>Problem: the process counted VirusTotal labels, followed the votes down
+to MITRE, matched the 5th label
+<code>spyagent</code> to S1214, and took its 8 techniques.</li>
+<li>Reviewer: "How do we confirm that the techniques mapped from this label
+are the behavior of FurBall family samples? Especially since it is the
+4th-ranked label (correction: 5th)." The reviewer suggested "ask AI
+to read the FurBall analysis reports online, list the techniques, then see
+whether Quark can catch them".</li>
+<li>Fix: rerun; the PR was rewritten in place (commit 9d6fba51). The final
+list comes from Check
+Point 2018, 2021 and ESET 2022, 20 techniques in total.</li>
+<li>Check item: B1.1.</li>
+</ul>
+</div>
+<h3 id="b2-quark-偵測到某-technique的結論合理">B2 The conclusion that Quark detected a technique is sound</h3>
+<ul>
+<li><strong>Facts relied on</strong>: the rule really matched and the confidence score is correct (A5.1); the behavior
+map figure and text agree (A5.3, A5.4); the MITRE definition is quoted correctly (A3.1).</li>
+<li><strong>Not covered here</strong>: whether the rule really matched (A5.1). A rule that matched but was excluded (B4.4).</li>
+</ul>
+<div class="box std">
+<p><strong>B2.1 Hit evidence</strong>: the evidence is enough to support the
+MITRE definition of the technique and is not just a generic API.</p>
+</div>
+<div class="box std">
+<p><strong>B2.2
+Evidence source</strong>: it is the sample's own behavior, not a common
+behavior that any app using the library has.</p>
+<p><strong>Example</strong>: "only a generic HTTP connection" is not enough to
+support
+T1437.001; "only getRunningTasks, no name read" is not enough to support
+T1424. The criterion is the same as
+B4.3 (the opposite of insufficient evidence).</p>
+</div>
+<h3 id="b3-quark-沒偵測到某-technique的結論合理">B3 The conclusion that Quark did not detect a technique is sound</h3>
+<ul>
+<li><strong>Facts relied on</strong>: each technique
+appears only once (A3.6); the heading wording and the status (A3.5).</li>
+<li><strong>Not covered here</strong>: the decision procedure and the reasons inside G2
+(B4). What information the heading carries (C3.2).</li>
+</ul>
+<div class="box std">
+<p><strong>B3.1 Category</strong>: a gap belongs to exactly one of G1–G4. The four are mutually exclusive. It is enough that the gap's classification fits one category. The heading need not name the category.</p>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G1 Not found in these APKs</td>
+<td>The sample does not have the behavior</td>
+</tr>
+<tr>
+<td>G2 Quark did not confirm the technique</td>
+<td>The sample has the behavior, but Quark did not confirm it. Each body entry states one of the reasons B4.1–B4.6</td>
+</tr>
+<tr>
+<td>G3 Not a code behavior</td>
+<td>Not a code behavior (package name, label, packaging method, class-name obfuscation)</td>
+</tr>
+<tr>
+<td>G4 Already shown under another technique</td>
+<td>The evidence is already shown in another technique section</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="box std">
+<p><strong>B3.2 Heading</strong>: it covers every entry in the body. It is enough that the gap's classification fits G1–G4. The heading need not name the category.</p>
+</div>
+<div class="box case">
+<p><strong>Case 1: CapraRAT (#988) 11/10, heading "No related behavior
+detected"</strong></p>
+<ul>
+<li>The heading only says that no related rule matched (for the fact see
+A5.2). It does not say whether the sample has the behavior, so G1 and G2
+cannot be told apart. By the lenient reading, the heading need not name the
+category, so no fix is needed.</li>
+</ul>
+</div>
+<div class="box case">
+<p><strong>Case 2: BrasDex (#986), 10/31 16:26–17:57</strong></p>
+<ul>
+<li>Problem: the heading "Rule hits, but no behavior-map cluster" does not
+match the body. All three kinds of gap are in fact "the rule matched at 100%,
+but the code snippet is unrelated to the technique behavior".</li>
+<li>Reviewer: "Is there a problem in how the related rules were chosen?" The
+reviewer suggested merging the three kinds and changing the reason to
+"existing rules cannot detect it".</li>
+<li>Fix (commit 5b70acf4): merged into "Existing rules do not detect
+this technique".</li>
+<li>Check item: B3.2 (for the rule-selection problem see B4.3).</li>
+</ul>
+</div>
+<div class="box case">
+<p><strong>Case 3: CapraRAT (#988), 11/10 09:34</strong></p>
+<ul>
+<li>Problem: the heading of category 2, "No behavior-map cluster on any
+sample", made the reviewer guess an SDK problem. In fact the related rules
+did not match on any sample.</li>
+<li>Fix (commit 4f76bdde): changed to "No related behavior
+detected".</li>
+<li>Check item: B3.2.</li>
+<li>Follow-up: this heading was later judged not precise enough (it cannot
+tell G1 from G2); see B3.</li>
+</ul>
+</div>
+<div class="box case">
+<p><strong>Case 4: Escobar (#993), 11/19 21:43</strong></p>
+<ul>
+<li>Problem: "Escobar&#39;s code contains the behavior, but Quark did not
+confirm it (6)" and "The evidence Quark collected does not demonstrate
+the technique (3)" are the same in essence.</li>
+<li>Reviewer: "These two gaps should be the same in essence, right? You must
+first confirm the sample has the behavior before you can say Quark did not
+detect it." The reviewer also suggested asking AI to follow MECE when
+writing gap notes.</li>
+<li>Fix (commit c8f5c17c): merged into "Quark did not confirm the
+technique (9)".</li>
+<li>Check item: B3.2.</li>
+</ul>
+</div>
+<h3 id="b4-quark-沒偵測到某-technique的理由合理">B4 The reasons Quark did not detect a technique are sound</h3>
+<ul>
+<li><p><strong>Facts relied on</strong>: statements on the Quark
+mechanism (A4); statements on the new-rule generation flow (A6); the APIs
+the sample calls (A5.4); the package of the matched parent method
+(A5.7).</p></li>
+<li><p><strong>Decision procedure</strong>: the report answers four questions
+in order:</p>
+<ol type="1">
+<li>Does the sample have the code behavior of this technique?</li>
+<li>Is this behavior already shown in another technique section? (If not,
+this may be left out.)</li>
+<li>Did a Quark rule match?</li>
+<li>Why did Quark not detect it, or why was it detected but not adopted?</li>
+</ol>
+<p>Each answer must be accurate and must lead to the next question. The
+conditions that the reason in question 4 relies on must be true and must
+explain the result. The reason must not cite renaming, obfuscation or
+sample-specific names.</p>
+<p>The answer decides the category:</p>
+<table>
+<thead>
+<tr>
+<th>Question and answer</th>
+<th>Category (B3)</th>
+<th>Reason (see check items below)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. No</td>
+<td>G1 (the sample does not have the behavior) or G3 (it does, but it is not a code behavior)</td>
+<td></td>
+</tr>
+<tr>
+<td>2. Yes</td>
+<td>G4</td>
+<td></td>
+</tr>
+<tr>
+<td>3. No</td>
+<td>G2</td>
+<td>B4.1 No rule, B4.2 No match, B4.5 Rule tied to sample</td>
+</tr>
+<tr>
+<td>4. Matched but not adopted</td>
+<td>G2</td>
+<td>B4.3 Insufficient evidence, B4.4 Third-party library, B4.6 Rule mapping</td>
+</tr>
+</tbody>
+</table></li>
+<li><p><strong>Not covered here</strong>: the fact of whether the sample has the behavior (A2.4). Whether a reason is written and how clear it is (C3.2).</p></li>
+</ul>
+<p>Each item only judges whether the G2 reason holds. For the decision
+procedure see above. For what must be written see C3.2.</p>
+<div class="box std">
+<p><strong>B4.1
+No rule (G2-a)</strong>: the failure condition is accurate and is enough to
+explain why the candidate rule was not adopted.</p>
+</div>
+<div class="box std">
+<p><strong>B4.2 No match (G2-b)</strong>: the API the rule needs
+really differs from what the sample calls, and the difference is not
+renaming or obfuscation.</p>
+</div>
+<div class="box std">
+<p><strong>B4.3
+Insufficient evidence (G2-c)</strong>: what the matched code does really
+does not fit the MITRE
+definition.</p>
+</div>
+<div class="box std">
+<p><strong>B4.4 Third-party library (G2-d)</strong>: (1)
+the hit is in a third-party library and (2) the sample does not use that
+library. Both hold at the same time.</p>
+</div>
+<div class="box std">
+<p><strong>B4.5
+Rule tied to sample</strong>: the reason is not "the rule needs a
+sample-specific name or string".</p>
+</div>
+<div class="box std">
+<p><strong>B4.6 Rule mapping</strong>: when a rule matches at 100% but the
+code is unrelated to the technique, explain it as "the mapping is too
+broad".</p>
+<p><strong>Handling</strong>: when a rule is tied to a sample (B4.5), point
+out the flaw in the rule design, or add an
+API-type rule. The failure condition for no new rule does not hard-code a
+threshold number. For the exclusion condition of third-party libraries see
+B4.4.</p>
+</div>
+<div class="box case">
+<p><strong>Case 1 (B4.1): Escobar (#993) T1461, 11/18
+18:23–23:06</strong></p>
+<ul>
+<li>Problem: the heading "Not
+tested" gives the impression "could scan but did not", and does not explain
+why no rule was added.</li>
+<li>Reviewer: "The 'Not tested' part could state the reason: the rule cannot
+be generated, or it is generated but unusable (e.g. negative weight)?"</li>
+<li>Fix (commit dbb94146): added "Only 1 of the 9 samples
+(<code>com.escobar.pablo</code>) calls ...; the other 8 samples contain
+no keyguard API at all. A candidate rule is adopted only when it
+triggers on at least half of the family samples (5 of 9 here) ..."</li>
+</ul>
+</div>
+<div class="box case">
+<p><strong>Case 2 (B4.1): FurBall (#991) T1532, 11/13
+19:12–21:00</strong></p>
+<ul>
+<li>Reviewer: "Will a new rule cover T1532 this time?" The author reran: the
+new rule holds on the FurBall samples, but its score is negative after
+retraining on the whole corpus.</li>
+<li>The reviewer wanted to discuss with Xiang-ge whether negative-score
+rules are adopted, and approved. The final report only says "The
+rule pool has no archive or cipher rule", and does not explain why no rule
+was added.</li>
+<li>On 12/19 the reviewer confirmed this does not meet the standard; the
+review missed it at the time. To be fixed; see
+<code>reviews/OPEN-ITEMS.md</code>.</li>
+</ul>
+</div>
+<div class="box case">
+<p><strong>Case 3 (B4.4): WyrmSpy (#994) T1430, 12/01
+18:38–20:51</strong></p>
+<ul>
+<li>Original text: "Quark&#39;s location rule completes only inside the SDK, and
+this report does not credit library code to the family."</li>
+<li>Reviewer: "This principle is odd. If a malware uses third-party
+libraries for all its bad behavior, can no rule catch it?" The reviewer gave
+the two conditions of
+B4.4, which must both hold before an exclusion.</li>
+<li>Fix: the author confirmed the exclusion was too broad. The T1430 rule was
+added to the PR. The merged
+report has the section "5. T1430 Location Tracking".</li>
+</ul>
+</div>
+<div class="box case">
+<p><strong>Case 4 (B4.5): Zanubis (#1001), missed at the 12/11 approval</strong></p>
+<ul>
+<li>The reviewer pointed out on 12/19, after the fact: Quark rules should
+rely on framework / third-party APIs. The Zanubis rules seem tied to the
+sample's own code. This is incorrect.</li>
+<li>The reviewer confirmed: T1636.003 (the rule requires the string
+&quot;Phone&quot;) seems to be this kind; T1629.002, T1426, T1521.001
+are mechanism limits, not this kind.</li>
+<li>T1437.001, T1509: the text can only weakly guess that the sample runs
+this behavior through a library. It cannot be classified, and the current
+text does not explain it. The reviewer judged this an oversight of the
+review at that time. These two are omissions of B3 and C3.2 (the reason
+category is not stated). They are not B4.5 cases.</li>
+</ul>
+</div>
+<div class="box case">
+<p><strong>Case 5 (B4.6): BrasDex (#986) 10/31 16:28</strong></p>
+<ul>
+<li>Reviewer: "These three Coverage-gap kinds are where the related rule
+matched at 100%, but the matched code snippet is unrelated to the behavior
+in the technique description, right? If so, is there a problem in how the
+related rules were chosen?"</li>
+<li>The author confirmed: "the mapping between technique and related rules is
+too loose".</li>
+<li>Fix: the report only merged the gap headings. It did not address the
+too-broad mapping.</li>
+</ul>
+</div>
+<hr />
+<h2 id="三簡潔易懂寫得懂">C. Concise and clear</h2>
+<p>The report is understood in one read. Scope: vocabulary, sentence
+structure, paragraphs, layout and consistency. Method: does the reader
+understand it in one read? Too much or too little information both count as
+unclear.</p>
+<h3 id="c1-詞彙一致">C1 Consistent vocabulary</h3>
+<div class="box std">
+<p><strong>C1.1 Terms</strong>: use only words defined in the official
+MITRE or Quark documents.</p>
+</div>
+<div class="box std">
+<p><strong>C1.2 Internal terms</strong>: no terms of the report-generation
+tool (for the list see
+<code>reviews/GLOSSARY.md</code>).</p>
+</div>
+<div class="box std">
+<p><strong>C1.3 Tool names</strong>: do not cite external tool names unless
+necessary.</p>
+</div>
+<div class="box std">
+<p><strong>C1.4 Wording</strong>: reuse the wording of existing reports for
+the same concept.</p>
+</div>
+<div class="box std">
+<p><strong>C1.5 Spelling</strong>: one spelling across the whole report.</p>
+</div>
+<div class="box case">
+<p><strong>Case 1: CapraRAT (#988) "MITRE alignment check", 11/10
+09:41</strong>: the reviewer said "not intuitive" and suggested
+the phrase earlier reports used,
+&quot;The evidence Quark collected does not demonstrate the
+technique&quot;. Changed (commit 4f76bdde).</p>
+</div>
+<div class="box case">
+<p><strong>Case 2: FurBall (#991) "Ai-assisted threat-intelligence
+step", "detection alias", 11/13
+11:41</strong>: reviewer: "What is this? This may need
+clarifying. See if it can be written more clearly, so the reader knows
+exactly where these
+techniques came from." It was rewritten as a description of the public
+analysis sources.</p>
+</div>
+<div class="box case">
+<p><strong>Case 3: FurBall (#991) "RuleForge", 11/12
+22:47</strong>: the reviewer suggested embedding an official link.
+The author explained it is an internal project name and suggested removing
+it. The final report does not have the term.</p>
+</div>
+<div class="box case">
+<p><strong>Case 4: FurBall (#991) "alignment check", 11/13
+19:23</strong>: "Remove this term from every sentence in the
+report that has 'alignment check', because the reader does not know what
+alignment check is." The reviewer suggested rewriting to "we judged the
+evidence insufficient, so we excluded this section". Final text: "we
+judged identifier-only evidence insufficient ... so the section was
+dropped".</p>
+</div>
+<div class="box case">
+<p><strong>Case 5: Escobar (#993) "this run", 11/19
+21:40</strong>: "The underlined part can be deleted, because the
+user cannot understand what &quot;this
+run&quot; is." Deleted (commit 75b074f2).</p>
+</div>
+<div class="box case">
+<p><strong>Case 6: WyrmSpy (#994) "the validator judged", 11/28
+13:08</strong>: on 11/29 the author admitted: "The Coverage gap
+notes this time were too roundabout, and also introduced some terms from the
+automated program's run." A check was added and the whole paragraph was
+rewritten.</p>
+</div>
+<div class="box case">
+<p><strong>Case 7: <code>rule pool</code> in merged reports</strong>: the
+reviewer confirmed on 12/19 that it is an internal term. It should be
+changed to
+&quot;Quark built-in rule set&quot; or &quot;built-in rule
+set&quot; (FurBall, Escobar).</p>
+</div>
+<div class="box case">
+<p><strong>Case 8 (C1.4): CapraRAT (#988) 11/10
+09:41</strong>: the reviewer suggested changing back to "the sentence used in
+earlier analysis reports",
+&quot;The evidence
+Quark collected does not demonstrate the technique&quot;.</p>
+<p><strong>Example</strong> (C1.5 spelling): BTMOB uses the British
+<code>behaviour</code>. Other reports use <code>behavior</code>.</p>
+</div>
+<h3 id="c2-句構簡單">C2 Simple sentences</h3>
+<div class="box std">
+<p><strong>C2.1 Pronoun reference</strong>: the referent is in the same
+sentence or the previous one.</p>
+</div>
+<div class="box case">
+<p><strong>Case</strong>: WyrmSpy (#994) 11/28 13:02 "the
+clusters that formed read ... with no loader call in the same parent, so
+they were renamed". The reviewer asked "who was renamed?" This sentence has
+the problems of both A5.7 and C1.2. It is not a pure pronoun-reference
+case, and the whole sentence was replaced in the fix.</p>
+</div>
+<h3 id="c3-段落剛好">C3 Paragraphs of the right size</h3>
+<div class="box std">
+<p><strong>C3.1 Redundancy</strong>: keep no content that does not help
+understanding. A sentence that explains how a behavior is triggered by the
+actor (for example on receiving a C2 command) is treated as helpful. It is
+not redundancy and need not be deleted.</p>
+</div>
+<div class="box std">
+<p><strong>C3.2
+Omission</strong>: do not omit information the reader needs to understand
+(what must be written is in the table below).</p>
+<p>Each gap says "what the sample has → what Quark saw → why they do not
+match".</p>
+<table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Must state</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Start of the list</td>
+<td>Where the list comes from</td>
+</tr>
+<tr>
+<td>Detection rate</td>
+<td>The statement on untested items (e.g. FP rate not measured)</td>
+</tr>
+<tr>
+<td>B4 question 1 (G1, G3)</td>
+<td>Where the behavior is (plugin, standalone program, remote page, package name) and the basis</td>
+</tr>
+<tr>
+<td>B4 question 2 (G4)</td>
+<td>Which technique section holds the evidence</td>
+</tr>
+<tr>
+<td>B4 question 3 (G2: no rule, no match, rule tied to sample)</td>
+<td>The concrete failure condition for not adding a rule; the difference between the API the rule needs and what the sample actually calls</td>
+</tr>
+<tr>
+<td>B4 question 4 (G2: not adopted)</td>
+<td>What the matched code does, what the MITRE
+definition needs, and where they differ; or the hit is in a third-party library and the sample does not use that library</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="box std">
+<p><strong>C3.3
+External data</strong>: when quoting data of another family, state why it
+applies.</p>
+</div>
+<div class="box std">
+<p><strong>C3.4 External sources and tools</strong>: add a link when
+citing them.</p>
+<p><strong>Example</strong> (C3.1 redundancy): process details, statistics
+unrelated to the Quark
+result, intermediate numbers that do not affect the conclusion.</p>
+</div>
+<div class="box case">
+<p><strong>Case 1 (C3.1): FurBall (#991) 11/13
+19:13–19:15</strong>: highlighted passage. Reviewer: "I think only
+the first and last sentences need to stay. Since
+Quark did not catch it, how many related rules there are does not matter."
+Deleted (the final intro does not have this sentence).</p>
+</div>
+<div class="box case">
+<p><strong>Case 2 (C3.1): FurBall (#991) 11/12
+22:44</strong>: "their MalwareBazaar signature field is
+empty". Reviewer: "Removing this sentence does not hurt understanding of the
+report, and lowers the reader's cognitive cost." Removed.</p>
+</div>
+<div class="box case">
+<p><strong>Case 3 (C3.1): CapraRAT (#988) 11/10
+09:32</strong>: "Of the 10 techniques in that entry, 10
+..." was simplified to &quot;All 10 techniques in that entry ...&quot;.</p>
+</div>
+<div class="box case">
+<p><strong>Case 4 (C3.1, not redundancy): Xbot (#1002) §2 T1636.003, 12/19</strong>: "One of
+them also calls it directly when it receives the command
+<code>get_contacts</code>". A first pass suggested deleting it. The reviewer judged it should stay: the sentence explains how the behavior is triggered by the actor (receiving a C2 command) and helps understanding. For the criterion see C3.1.</p>
+</div>
+<div class="box case">
+<p><strong>Case 5 (C3.2): WyrmSpy (#994) 11/28
+12:57</strong>: reviewer: "Several sentences need repeated reading to
+roughly guess their meaning, and for some I cannot see how they relate to
+Quark not detecting it." The author rewrote the whole Coverage-gap
+notes paragraph, "explaining from the reader's view why each technique is
+not covered".</p>
+</div>
+<div class="box case">
+<p><strong>Case 6 (C3.3): FurBall (#991) 11/13
+11:42</strong>: "Why another spyware described by S1214 can be
+applied to FurBall may also need an explanation." The paragraph was later
+rewritten entirely (A1, A4).</p>
+</div>
+<h3 id="c4-版面一致">C4 Consistent layout</h3>
+<div class="box std">
+<p><strong>C4.1 Lists</strong>: use a list for three or more parallel
+items.</p>
+</div>
+<div class="box std">
+<p><strong>C4.2 Syntax</strong>: RST links and ref syntax render.</p>
+</div>
+<div class="box case">
+<p><strong>Case (C4.1): FurBall (#991) 11/13
+19:18</strong>: a long sentence on which techniques each of the
+three samples maps to. Reviewer: "Can the underlined part be a list? It would
+look neater and be easier to read." Changed to a bullet list. The current
+report has three bullets.</p>
+<p><strong>Note</strong> (C4.2, not verified): WyrmSpy and Zanubis
+write links with double backticks
+<code>``text &lt;url&gt;``__</code> and write <code>:ref:</code> as
+<code>:ref:``text &lt;label&gt;``</code>. RST
+treats these as inline code, so the links do not work. This is a judgment
+from reading the source, not from the review
+record.</p>
+</div>
+</body>
+</html>
