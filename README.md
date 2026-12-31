@@ -5,6 +5,7 @@ This repo collects bots that help people and AI agents do repeatable work around
 | Kit | Directory | Purpose | How to use |
 |---|---|---|---|
 | Reviewing Quark malware analysis reports | [`reviews/`](reviews/README.md) | A checklist and an agent skill for reviewing the family reports in `docs/source/malware_report.rst` of `ev-flow/quark-engine`. | Ask an agent: `Review PR <N> of ev-flow/quark-engine`. The skill `review-quark-report` runs the checklist. See [`reviews/README.md`](reviews/README.md). |
+| Triaging Quark Issues and PRs | [`triage/`](triage/README.md) | A tag system and two agent skills that tag, de-duplicate and route the Issues and PRs of `ev-flow/quark-engine`. | Ask an agent: `Triage issue <N> of ev-flow/quark-engine`. The skills `triage-issue` and `triage-pr` run in dry-run mode unless you say `apply`. See [`triage/README.md`](triage/README.md). |
 
 ## Layout
 
